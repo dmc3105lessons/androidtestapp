@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">TestApplicationAndroid</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="app_title">Первое приложение</string>
+    <string name="name_hint">Как вас зовут?</string>
+    <string name="greet_button">Поздороваться</string>
+    <string name="greeting">Привет, %1$s</string>
+    <string name="taps">Нажатий: %1$d</string>
+    <string name="taps_zero">Нажатий: 0</string>
+    <string name="reset_button">Сбросить</string>
+    <string name="name_error">Имя не должно быть пустым</string>
+
+    <string name="reset_confirm">Сбросить приветствие и счетчик?</string>
+    <string name="reset_yes">Сбросить</string>
+    <string name="reset_no">Отмена</string>
+    <string name="history_empty">Пока пусто. Поздорвайтесь - записи появятся здесь</string>
+</resources>
