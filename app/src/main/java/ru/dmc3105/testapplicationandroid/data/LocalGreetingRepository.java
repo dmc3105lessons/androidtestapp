@@ -5,26 +5,27 @@ import static android.content.Context.MODE_PRIVATE;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.LiveData;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class LocalGreetingRepository implements GreetingRepository{
     private static final String PREFS_NAME = "app_prefs";
     public static final String KEY_TAPS = "taps";
     public static final String KEY_LAST_NAME = "last_name";
-    public static final String KEY_LAST_ID = "last_id";
 
     private final SharedPreferences prefs;
-    private MutableLiveData<List<GreetingRecord>> history = new MutableLiveData<>(new ArrayList<>());
-    private int lastId;
-
+    private final GreetingDao dao;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
     public LocalGreetingRepository(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        lastId = prefs.getInt(KEY_LAST_ID, 0);
+        Context appContext = context.getApplicationContext();
+        prefs = appContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        dao = AppDatabase.get(appContext).greetingDao();
     }
 
     @Override
@@ -48,28 +49,19 @@ public class LocalGreetingRepository implements GreetingRepository{
     }
 
     @Override
-    public MutableLiveData<List<GreetingRecord>> getHistory() {
-        return history;
+    public LiveData<List<GreetingRecord>> getHistory() {
+        return dao.observeAll();
     }
 
     @Override
     public void addGreeting(String name) {
-        var greeting = new GreetingRecord(lastId++, name, LocalTime.now());
-        List<GreetingRecord> next = new ArrayList<>();
-        next.add(greeting);
-        var current = history.getValue();
-        if (current != null)
-        {
-            next.addAll(current);
-        }
-        history.setValue(next);
-
-        prefs.edit().putInt(KEY_LAST_ID, lastId).apply();
+        var greeting = new GreetingRecord(0, name, LocalTime.now());
+        io.execute(() -> dao.insert(greeting));
     }
 
     @Override
     public void clearHistory() {
-        history.setValue(Collections.emptyList());
+        io.execute(dao::deleteAll);
     }
 
     @Override
